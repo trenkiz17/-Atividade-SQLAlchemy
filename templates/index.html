@@ -1,48 +1,31 @@
 {% extends 'base.html' %}
-
 {% block conteudo %}
-
-<h2>Lista de Alunos</h2>
-
-<table>
-
-<tr>
-    <th>ID</th>
-    <th>Nome</th>
-    <th>Nota</th>
-    <th>Observação</th>
-    <th>Ações</th>
-</tr>
-
-{% for aluno in alunos %}
-
-<tr>
-
-<td>{{ aluno.id }}</td>
-<td>{{ aluno.nome }}</td>
-<td>{{ aluno.nota }}</td>
-<td>{{ aluno.observacao }}</td>
-
-<td>
-
-<a class="editar" href="/editar/{{ aluno.id }}">
-Editar
-</a>
-
-<a class="excluir"
-href="/excluir/{{ aluno.id }}"
-onclick="return confirm('Deseja excluir este aluno?')">
-
-Excluir
-
-</a>
-
-</td>
-
-</tr>
-
+<section>
+  <div>
+    <h1>Alunos</h1>
+    <p>{{ alunos|length }} registro(s) {{ 'na busca' if busca else 'na turma' }} · Média
+    <strong>{{ ('%.2f'|format(media))|replace('.', ',') if media is not none else '—' }}</strong></p>
+  </div>
+  <a class="primary" href="{{ url_for('formulario') }}">＋ Cadastrar aluno</a>
+</section>
+<form class="search" role="search">
+  <input type="search" name="q" value="{{ busca }}" aria-label="Buscar por nome" placeholder="Buscar por nome">
+  <button>Buscar</button>
+  {% if busca %}<a href="{{ url_for('home') }}">Limpar</a>{% endif %}
+</form>
+{% for a in alunos %}
+<article>
+  <b class="avatar" aria-hidden="true">{{ a.nome[:1]|upper }}</b>
+  <div class="info"><strong>{{ a.nome }}</strong><p>{{ a.observacao or 'Sem observações' }}</p></div>
+  <span class="grade">Nota {{ a.nota|string|replace('.', ',') if a.nota is not none else '—' }}</span>
+  <div class="actions">
+    <a href="{{ url_for('formulario', id=a.id) }}">Editar</a>
+    <form action="{{ url_for('excluir', id=a.id) }}" method="post" onsubmit="return confirm('Excluir este registro da turma?')">
+      <button class="danger">Excluir</button>
+    </form>
+  </div>
+</article>
+{% else %}
+<article>{{ 'Nenhum nome encontrado. Tente outra busca.' if busca else 'Cadastre o primeiro aluno para começar.' }}</article>
 {% endfor %}
-
-</table>
-
 {% endblock %}

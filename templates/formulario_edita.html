@@ -1,24 +1,12 @@
 {% extends 'base.html' %}
-
 {% block conteudo %}
-
-<h2>Editar Aluno</h2>
-
-<form method="POST">
-
-<label>Nome</label>
-<input type="text" name="nome" value="{{ aluno.nome }}">
-
-<label>Nota</label>
-<input type="number" step="0.01" name="nota" value="{{ aluno.nota }}">
-
-<label>Observação</label>
-<input type="text"
-name="observacao"
-value="{{ aluno.observacao }}">
-
-<button type="submit">Atualizar</button>
-
+<form method="post" class="editor">
+  <a href="{{ url_for('home') }}">← Alunos</a>
+  <h1>{% block titulo %}Editar aluno{% endblock %}</h1>
+  {% if erro %}<p class="danger" role="alert">{{ erro }}</p>{% endif %}
+  <label>Nome<input name="nome" required maxlength="100" value="{{ request.form.get('nome', aluno.nome or '') }}"></label>
+  <label>Nota<input name="nota" required inputmode="decimal" placeholder="Ex. 8,5" value="{{ request.form.get('nota', aluno.nota if aluno.nota is not none else '') }}"></label>
+  <label>Observação (opcional)<textarea rows="3" name="observacao" maxlength="100">{{ request.form.get('observacao', aluno.observacao or '') }}</textarea></label>
+  <div class="actions"><button class="primary">Salvar</button><a href="{{ url_for('home') }}">Cancelar</a></div>
 </form>
-
 {% endblock %}

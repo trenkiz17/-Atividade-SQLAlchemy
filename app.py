@@ -1,77 +1,72 @@
-from flask import Flask, request, redirect, url_for, render_template
+from math import isfinite
+from flask import Flask, flash, redirect, render_template, request, url_for
 from flask_sqlalchemy import SQLAlchemy
+from secrets import token_hex
 
-app = Flask(__name__)
-app.config['SECRET_KEY'] = 'minhachavesecretaesupersegura'
-app.config['SQLALCHEMY_DATABASE_URI'] = 'sqlite:///meubanco.db'
+db = SQLAlchemy()
 
-db = SQLAlchemy(app)
 
 class Alunos(db.Model):
     __tablename__ = 'alunos'
-
     id = db.Column(db.Integer, primary_key=True)
     nome = db.Column(db.String(100), nullable=False)
     nota = db.Column(db.Float)
     observacao = db.Column(db.String(100), nullable=False)
 
-with app.app_context():
-    db.create_all()
 
-# READ
-@app.route('/')
-def home():
-    alunos = Alunos.query.all()
-    return render_template('index.html', alunos=alunos)
+def create_app(uri='sqlite:///meubanco.db'):
+    app = Flask(__name__)
+    app.config.update(SECRET_KEY=token_hex(32), SQLALCHEMY_DATABASE_URI=uri)
+    db.init_app(app)
+    with app.app_context():
+        db.create_all()
 
-# CREATE
-@app.route('/insere', methods=['GET', 'POST'])
-def insere_aluno():
-    if request.method == 'POST':
-        aluno = Alunos(
-            nome=request.form['nome'],
-            nota=float(request.form['nota']),
-            observacao=request.form['observacao']
-        )
+    @app.get('/')
+    def home():
+        busca = request.args.get('q', '').strip()
+        query = db.select(Alunos).order_by(Alunos.nome, Alunos.id)
+        if busca:
+            query = query.where(Alunos.nome.contains(busca, autoescape=True))
+        alunos = db.session.scalars(query).all()
+        notas = [a.nota for a in alunos if a.nota is not None]
+        media = sum(notas) / len(notas) if notas else None
+        return render_template('index.html', alunos=alunos, busca=busca, media=media)
 
-        db.session.add(aluno)
+    @app.route('/insere', methods=['GET', 'POST'])
+    @app.route('/editar/<int:id>', methods=['GET', 'POST'])
+    def formulario(id=None):
+        aluno = db.get_or_404(Alunos, id) if id is not None else Alunos()
+        erro = None
+        if request.method == 'POST':
+            nome = request.form.get('nome', '').strip()
+            obs = request.form.get('observacao', '').strip()
+            try:
+                nota = float(request.form.get('nota', '').strip().replace(',', '.'))
+            except ValueError:
+                nota = None
+            if not nome or len(nome) > 100 or len(obs) > 100:
+                erro = 'Informe o nome e use até 100 caracteres por campo.'
+            elif nota is None or not isfinite(nota) or nota < 0:
+                erro = 'Informe uma nota numérica igual ou maior que zero.'
+            else:
+                aluno.nome, aluno.nota, aluno.observacao = nome, nota, obs
+                db.session.add(aluno)
+                db.session.commit()
+                flash('Alterações salvas.' if id else 'Aluno cadastrado.')
+                return redirect(url_for('home'))
+        pagina = 'formulario_edita.html' if id else 'formulario_insere.html'
+        return render_template(pagina, aluno=aluno, erro=erro), 422 if erro else 200
+
+    @app.post('/excluir/<int:id>')
+    def excluir(id):
+        aluno = db.get_or_404(Alunos, id)
+        db.session.delete(aluno)
         db.session.commit()
-
+        flash('Registro excluído.')
         return redirect(url_for('home'))
 
-    return render_template('formulario_insere.html')
-
-
-# UPDATE
-@app.route('/editar/<int:id>', methods=['GET', 'POST'])
-def editar(id):
-
-    aluno = Alunos.query.get_or_404(id)
-
-    if request.method == 'POST':
-
-        aluno.nome = request.form['nome']
-        aluno.nota = float(request.form['nota'])
-        aluno.observacao = request.form['observacao']
-
-        db.session.commit()
-
-        return redirect(url_for('home'))
-
-    return render_template('formulario_edita.html', aluno=aluno)
-
-
-# DELETE
-@app.route('/excluir/<int:id>')
-def excluir(id):
-
-    aluno = Alunos.query.get_or_404(id)
-
-    db.session.delete(aluno)
-    db.session.commit()
-
-    return redirect(url_for('home'))
+    return app
 
 
 if __name__ == '__main__':
-    app.run(debug=True)
+    create_app().run()

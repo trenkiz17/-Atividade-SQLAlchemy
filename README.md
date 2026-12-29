@@ -1,36 +1,24 @@
-CRUD de Alunos com Flask
-Descrição
+# Turma · Cadastro de alunos
 
-Este projeto consiste em uma aplicação web desenvolvida em Python utilizando Flask e Flask-SQLAlchemy. A aplicação realiza um CRUD completo (Create, Read, Update e Delete) de alunos, armazenando os dados em um banco de dados SQLite.
+Aplicação local para praticar formulários, consultas e persistência com Flask, SQLAlchemy e SQLite. A lista mostra o número de registros e a média das notas. Ao pesquisar um nome, a média acompanha os resultados.
 
-Tecnologias utilizadas
-Python
-Flask
-Flask-SQLAlchemy
-SQLite
-HTML
-Funcionalidades
-Cadastrar alunos.
-Listar alunos cadastrados.
-Editar informações de um aluno.
-Excluir alunos.
-Armazenar os dados em banco SQLite.
-Como executar
-Instale as dependências:
-pip install -r requirements.txt
+## Executar
 
-Execute a aplicação:
+Com Python 3.10 ou posterior, use um ambiente virtual e execute na raiz do projeto.
+
+```sh
+python -m pip install -r requirements.txt
 python app.py
+```
 
-Abra o navegador e acesse:
-http://127.0.0.1:5000
+Abra [localhost:5000](http://127.0.0.1:5000). Cadastre dois alunos fictícios com notas 8,5 e 6. A média será 7,25. Edite uma nota, pesquise um nome e confira o resultado.
 
-Estrutura do projeto
-CRUD-Flask/
-│── app.py
-│── requirements.txt
-│── README.md
-└── templates/
-    ├── index.html
-    ├── formulario_insere.html
-    └── formulario_edita.html
+## Decisões de implementação
+
+- Notas aceitam ponto ou vírgula. O formulário mantém o conteúdo em caso de erro.
+- Cadastro e edição compartilham os mesmos campos. A exclusão solicita confirmação e usa POST.
+- O banco local fica em `instance/meubanco.db`. Use dados fictícios nesta demonstração sem autenticação.
+
+## Testes
+
+Execute `python -m unittest -v`. Cada teste usa seu próprio SQLite em memória, sem alterar a turma local.
