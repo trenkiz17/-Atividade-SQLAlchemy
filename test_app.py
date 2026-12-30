@@ -35,3 +35,12 @@ class CadastroTest(unittest.TestCase):
         self.assertEqual(self.client.get('/excluir/1').status_code, 405)
         self.assertEqual(self.client.post('/excluir/1').status_code, 302)
         self.assertEqual(self.client.get('/editar/1').status_code, 404)
+
+    def test_ordem_e_extremos(self):
+        self.client.post('/insere', data={'nome':'Ana','nota':'0'})
+        self.client.post('/insere', data={'nome':'Zeca','nota':'9'})
+        page = self.client.get('/?ordem=maior').text
+        self.assertLess(page.index('Zeca'), page.index('Ana'))
+        self.assertIn('0,00', page)
+        self.assertIn('9,00', page)
+        self.assertNotIn('9,00', self.client.get('/?q=Ana').text)

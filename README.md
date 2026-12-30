@@ -22,3 +22,7 @@ Abra [localhost:5000](http://127.0.0.1:5000). Cadastre dois alunos fictícios co
 ## Testes
 
 Execute `python -m unittest -v`. Cada teste usa seu próprio SQLite em memória, sem alterar a turma local.
+
+## Consulta da turma
+
+Ordene por nome ou nota. A média e as notas mínima e máxima consideram apenas os resultados da busca. Os testes usam um banco SQLite em memória.

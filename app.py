@@ -24,13 +24,19 @@ def create_app(uri='sqlite:///meubanco.db'):
     @app.get('/')
     def home():
         busca = request.args.get('q', '').strip()
-        query = db.select(Alunos).order_by(Alunos.nome, Alunos.id)
+        ordem = request.args.get('ordem', 'nome')
+        query = db.select(Alunos)
+        if ordem in ('maior', 'menor'):
+            query = query.order_by(Alunos.nota.is_(None),
+                                   Alunos.nota.desc() if ordem == 'maior' else Alunos.nota.asc())
+        query = query.order_by(Alunos.nome, Alunos.id)
         if busca:
             query = query.where(Alunos.nome.contains(busca, autoescape=True))
         alunos = db.session.scalars(query).all()
         notas = [a.nota for a in alunos if a.nota is not None]
         media = sum(notas) / len(notas) if notas else None
-        return render_template('index.html', alunos=alunos, busca=busca, media=media)
+        return render_template('index.html', alunos=alunos, busca=busca, media=media,
+                               ordem=ordem, maior=max(notas, default=None), menor=min(notas, default=None))
 
     @app.route('/insere', methods=['GET', 'POST'])
     @app.route('/editar/<int:id>', methods=['GET', 'POST'])

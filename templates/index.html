@@ -10,9 +10,20 @@
 </section>
 <form class="search" role="search">
   <input type="search" name="q" value="{{ busca }}" aria-label="Buscar por nome" placeholder="Buscar por nome">
+  <select name="ordem" aria-label="Ordenar turma">
+    <option value="nome">Nome A–Z</option>
+    <option value="maior" {% if ordem == 'maior' %}selected{% endif %}>Maior nota</option>
+    <option value="menor" {% if ordem == 'menor' %}selected{% endif %}>Menor nota</option>
+  </select>
   <button>Buscar</button>
-  {% if busca %}<a href="{{ url_for('home') }}">Limpar</a>{% endif %}
+  {% if busca or ordem != "nome" %}<a href="{{ url_for('home') }}">Limpar</a>{% endif %}
 </form>
+{% if maior is not none %}
+<div class="range">
+  <div>Maior nota <b>{{ ('%.2f'|format(maior))|replace('.', ',') }}</b></div>
+  <div>Menor nota <b>{{ ('%.2f'|format(menor))|replace('.', ',') }}</b></div>
+</div>
+{% endif %}
 {% for a in alunos %}
 <article>
   <b class="avatar" aria-hidden="true">{{ a.nome[:1]|upper }}</b>
